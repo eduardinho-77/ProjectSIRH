@@ -1,0 +1,75 @@
+<!-- templates/assets/return_asset_form.html -->
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL FORMULARIO
+Rol: Especialista UI/UX
+Justificación: Estilos para centrar el formulario y darle una
+apariencia profesional contenida dentro de una tarjeta, consistente
+con los otros formularios de la aplicación.
+================================================================
+-->
+<style>
+    .form-container {
+        max-width: 700px;
+        margin: 2rem auto;
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h4 mb-0">Registrar Devolución de Activo</h2>
+        </div>
+        <div class="card-body">
+            <p class="card-text text-muted">
+                Confirmar la devolución del activo <strong>{{ assignment.asset }}</strong> por parte de <strong>{{ assignment.employee.user.get_full_name }}</strong>.
+            </p>
+
+            <form method="post" id="return-asset-form" class="mt-4">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    {{ form.notes.label_tag }}
+                    {{ form.notes }}
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'employee_detail' assignment.employee.pk %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Confirmar Devolución</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--
+================================================================
+INICIO DEL SCRIPT PARA APLICAR CLASES DE BOOTSTRAP
+================================================================
+-->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('return-asset-form');
+        if (form) {
+            form.querySelectorAll('label').forEach(label => {
+                label.classList.add('form-label');
+            });
+            form.querySelectorAll('textarea').forEach(field => {
+                field.classList.add('form-control');
+                field.style.height = '120px';
+            });
+        }
+    });
+</script>
+<!-- FIN DEL SCRIPT -->
+
+{% endblock %}

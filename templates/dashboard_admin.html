@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL DASHBOARD DE ADMIN
+Rol: Especialista UI/UX
+Justificación: Estilos para crear un "Panel de Control Administrativo"
+con tarjetas de acción visuales basadas en iconos, mejorando la
+navegabilidad y la experiencia del administrador.
+================================================================
+-->
+<style>
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+    }
+    .page-header .lead {
+        color: #6c757d;
+    }
+    .admin-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    .action-card {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    .action-card .card-body {
+        padding: 1.5rem;
+        text-align: center;
+    }
+    .action-card-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        margin: 0 auto 1.25rem auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--primary-color);
+        color: white;
+    }
+    .action-card h5 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    .action-card p {
+        font-size: 0.9rem;
+        color: #6c757d;
+        min-height: 40px; /* Altura consistente para la descripción */
+    }
+    .admin-footer {
+        text-align: center;
+        margin-top: 2.5rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="page-header mb-3">
+    <h1>Panel de Administrador</h1>
+    <p class="lead">Bienvenido, {{ user.username }}. Accesos directos a las áreas clave de gestión del sistema.</p>
+</div>
+
+<div class="alert alert-secondary small" role="alert">
+    <strong>Nota:</strong> Estás viendo este panel porque tu cuenta no tiene un perfil de 'Empleado' asociado. Este es el comportamiento esperado para usuarios administradores.
+</div>
+
+<div class="admin-grid">
+    <!-- Tarjeta: Gestión de Usuarios -->
+    <a href="{% url 'admin:auth_user_changelist' %}" class="action-card">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="action-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-people-fill" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path fill-rule="evenodd" d="M5.216 14A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
+                </div>
+                <h5>Gestión de Usuarios</h5>
+                <p>Administra usuarios, roles y permisos del sistema desde el panel de Django.</p>
+            </div>
+        </div>
+    </a>
+
+    <!-- Tarjeta: Gestión de Empleados -->
+    <a href="{% url 'employee_list' %}" class="action-card">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="action-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-person-lines-fill" viewBox="0 0 16 16"><path d="M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-5 6s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H1zM11 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5zm.5 2.5a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1h-4zm2 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1h-2zm-2 3a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1h-4z"/></svg>
+                </div>
+                <h5>Gestión de Empleados</h5>
+                <p>Accede a la lista de personal para ver, crear o modificar expedientes.</p>
+            </div>
+        </div>
+    </a>
+
+    <!-- Tarjeta: Gestión de Reclutamiento -->
+    <a href="{% url 'job_opening_list' %}" class="action-card">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="action-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-briefcase-fill" viewBox="0 0 16 16"><path d="M6.5 1A1.5 1.5 0 0 0 5 2.5V3h6V2.5A1.5 1.5 0 0 0 9.5 1h-3z"/><path d="M0 4.5A1.5 1.5 0 0 1 1.5 3h13A1.5 1.5 0 0 1 16 4.5v.384l-7.614 2.03a1.5 1.5 0 0 1-.772 0L0 4.884V4.5zM16 6.884l-7.614 2.03a1.5 1.5 0 0 1-.772 0L0 6.884V12.5A1.5 1.5 0 0 1 1.5 14h13a1.5 1.5 0 0 1 1.5-1.5V6.884z"/></svg>
+                </div>
+                <h5>Gestión de Reclutamiento</h5>
+                <p>Visualiza el portal de empleo público y gestiona las ofertas activas.</p>
+            </div>
+        </div>
+    </a>
+
+    <!-- Tarjeta: Reportes -->
+    <a href="{% url 'download_employee_report' %}" class="action-card">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="action-card-icon" style="background-color: #198754;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-file-earmark-spreadsheet-fill" viewBox="0 0 16 16"><path d="M6 12v-2h3v2H6z"/><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0zM9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1zM3 9h10v1h-3v2h3v1h-3v2H9v-2H6v2H5v-2H3v-1h2v-2H3v-1z"/></svg>
+                </div>
+                <h5>Reportes</h5>
+                <p>Descarga informes clave del sistema, como el listado completo de empleados.</p>
+            </div>
+        </div>
+    </a>
+</div>
+
+<div class="admin-footer">
+    <a href="{% url 'admin:index' %}" class="btn btn-secondary">Ir al Panel de Admin Completo de Django</a>
+</div>
+{% endblock %}

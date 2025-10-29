@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS (VERSIÓN FINAL Y CORREGIDA)
+Rol: Especialista UI/UX
+Justificación: Esta solución NO REQUIERE CAMBIOS EN LA VISTA. Se crea una
+"Tarjeta de Etiqueta" que mejora la UX (área de clic, feedback visual)
+utilizando únicamente los datos disponibles en la plantilla.
+================================================================
+-->
+<style>
+    .form-container {
+        max-width: 900px;
+        margin: 2rem auto;
+    }
+    .peer-selection-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+    /* Estilo para la etiqueta que actúa como tarjeta */
+    .peer-label-card {
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        border: 2px solid var(--border-color);
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        font-weight: 500;
+        color: var(--text-color-dark);
+    }
+    .peer-label-card:hover {
+        border-color: #999;
+    }
+    /* El selector :has() es la clave. Si la etiqueta contiene un input que está :checked... */
+    .peer-label-card:has(input[type="checkbox"]:checked) {
+        border-color: var(--primary-color);
+        background-color: #f0f7ff; /* Un fondo azul muy claro */
+        box-shadow: 0 0 0 2px rgba(10, 116, 218, 0.25);
+    }
+    .peer-label-card input[type="checkbox"] {
+        /* Hacemos el checkbox un poco más grande y lo separamos del texto */
+        width: 1.15em;
+        height: 1.15em;
+        margin-right: 0.75rem;
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h4 mb-0">Nominar Pares para Evaluación 360°</h2>
+        </div>
+        <div class="card-body">
+            <p class="card-text text-muted">Selecciona a los compañeros cuyo feedback consideras valioso para tu evaluación en el ciclo: <strong>{{ evaluation.cycle.name }}</strong></p>
+
+            <form method="post" id="nominate-peers-form">
+                {% csrf_token %}
+                <div class="peer-selection-grid">
+
+                    {# CORRECCIÓN DEFINITIVA: Iteramos sobre las opciones del formulario #}
+                    {# y las envolvemos en una etiqueta estilizada como una tarjeta. #}
+                    {% for choice in form.peers %}
+                    <label class="peer-label-card" for="{{ choice.id_for_label }}">
+                        {{ choice.tag }}      {# Esto renderiza el <input type="checkbox"> #}
+                        {{ choice.choice_label }} {# Esto renderiza el nombre del empleado #}
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'performance_dashboard' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Enviar Nominaciones</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

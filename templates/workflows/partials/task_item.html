@@ -1,0 +1,110 @@
+<!-- templates/workflows/partials/task_item.html -->
+
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL ÍTEM DE TAREA
+Rol: Especialista UI/UX
+Justificación: Estilos para un checkbox personalizado, insignias de rol
+contextuales y un estado "completado" visualmente satisfactorio.
+Los estilos son autocontenidos para HTMX.
+================================================================
+-->
+<style>
+    .task-item {
+        transition: opacity 0.3s ease;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+    .task-item.completed {
+        opacity: 0.6;
+    }
+    /* Ocultar el checkbox por defecto */
+    .task-item .form-check-input {
+        display: none;
+    }
+    .task-item .form-check-label {
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+    }
+    /* Crear el checkbox personalizado */
+    .task-item .form-check-label::before {
+        content: '';
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #adb5bd;
+        border-radius: 50%;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    /* Estilo del checkbox cuando está marcado */
+    .task-item .form-check-input:checked + .form-check-label::before {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23fff' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: 60%;
+    }
+    .task-text-content {
+        flex-grow: 1;
+    }
+    .task-title {
+        color: var(--text-color-dark);
+        font-weight: 500;
+    }
+    .task-item.completed .task-title {
+        text-decoration: line-through;
+    }
+    .task-description {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-top: 0.1rem;
+    }
+    /* Insignias de Rol Personalizadas */
+    .role-badge {
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 0.3em 0.6em;
+    }
+    .badge-employee { background-color: #cfe2ff; color: #084298; } /* Primary light */
+    .badge-manager { background-color: #fff3cd; color: #664d03; } /* Warning light */
+    .badge-hr { background-color: #d1e7dd; color: #0f5132; }      /* Success light */
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+{% comment %}
+- Se añade un `id` al input para que la label `for` funcione correctamente (indispensable).
+- Se añade la clase 'completed' al <li> para un mejor control del estilo.
+- Se muestran insignias de rol con colores contextuales.
+- Se muestra la descripción de la tarea si existe.
+{% endcomment %}
+<li id="task-{{ task.pk }}" class="list-group-item task-item {% if task.is_completed %}completed{% endif %}">
+    <div class="d-flex justify-content-between align-items-center w-100">
+        <div class="d-flex align-items-start">
+            <input class="form-check-input" type="checkbox" id="task-input-{{ task.pk }}"
+                   hx-post="{% url 'toggle_task' task.pk %}"
+                   hx-target="#task-{{ task.pk }}"
+                   hx-swap="outerHTML"
+                   {% if task.is_completed %}checked{% endif %}>
+            <label class="form-check-label" for="task-input-{{ task.pk }}">
+                <div class="task-text-content">
+                    <span class="task-title">{{ task.task_template.title }}</span>
+                    {% if task.task_template.description %}
+                        <div class="task-description">{{ task.task_template.description }}</div>
+                    {% endif %}
+                </div>
+            </label>
+        </div>
+
+        <span class="badge rounded-pill role-badge
+            {% if task.task_template.assigned_to_role == 'EMPLOYEE' %}badge-employee
+            {% elif task.task_template.assigned_to_role == 'MANAGER' %}badge-manager
+            {% elif task.task_template.assigned_to_role == 'HR' %}badge-hr
+            {% else %}text-bg-secondary{% endif %}">
+            {{ task.task_template.get_assigned_to_role_display }}
+        </span>
+    </div>
+</li>

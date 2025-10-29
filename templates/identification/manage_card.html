@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS (VERSIÓN CORREGIDA FINAL)
+Rol: Especialista UI/UX
+Justificación: Estilos aplicados directamente sobre la lógica original
+y funcional de la plantilla, sin añadir nuevas variables o condicionales.
+================================================================
+-->
+<style>
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+    }
+    .status-card {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        background-color: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border-color);
+    }
+    .status-icon {
+        flex-shrink: 0;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .status-icon svg {
+        width: 24px;
+        height: 24px;
+        color: white;
+    }
+    .status-info .status-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    .status-info .status-meta {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+    .empty-state-placeholder {
+        text-align: center;
+        padding: 2rem;
+    }
+    .empty-state-placeholder .icon-wrapper {
+        width: 60px;
+        height: 60px;
+        color: #ced4da;
+        margin: 0 auto 1rem auto;
+    }
+    .empty-state-placeholder h5 {
+        font-weight: 500;
+        color: var(--text-color-dark);
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="page-header mb-4">
+    <h1>Gestionar Mi Carnet de Identificación</h1>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Estado de mi Carnet Actual</h5>
+    </div>
+    <div class="card-body">
+        {% if active_card %}
+            {# === INICIO DE LA APLICACIÓN DE ESTILO A LA LÓGICA ORIGINAL === #}
+
+            <div class="status-card mb-4">
+                <div class="status-icon
+                    {% if active_card.status == 'ACTIVE' %}bg-success{% else %}bg-secondary{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20 3H4c-1.11 0-2 .89-2 2v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zM4 17V5h16v12H4zm8-7h6v2h-6v-2zm-3-4h9v2h-9V6z"></path></svg>
+                </div>
+                <div class="status-info">
+                    <div class="status-title">{{ active_card.card_identifier }}</div>
+                    <div class="status-meta">
+                        Emitido el {{ active_card.issue_date|date:"d/m/Y" }} | Estado:
+                        <span class="badge rounded-pill {% if active_card.status == 'ACTIVE' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ active_card.get_status_display }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-warning">
+                <h5 class="alert-heading">¿Has perdido tu carnet?</h5>
+                <p>Si reportas tu carnet como perdido, se desactivará inmediatamente y se notificará a RRHH para que emitan uno nuevo. Esta acción no se puede deshacer.</p>
+                <hr>
+                <form action="{% url 'report_card_lost' active_card.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Sí, reportar como perdido</button>
+                </form>
+            </div>
+
+            {# === FIN DE LA APLICACIÓN DE ESTILO === #}
+        {% else %}
+            {# === INICIO DEL ESTILO PARA EL ESTADO VACÍO ORIGINAL === #}
+
+            <div class="empty-state-placeholder">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-person-badge" viewBox="0 0 16 16"><path d="M6.5 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1h-3zM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path d="M4.5 0A1.5 1.5 0 0 0 3 1.5v13A1.5 1.5 0 0 0 4.5 16h7a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 11.5 0h-7zM4 1.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v13a.5.5 0 0 1-.5-.5h-7a.5.5 0 0 1-.5-.5v-13z"/></svg>
+                </div>
+                <h5>Aún no tienes un carnet activo</h5>
+                <p class="text-muted">Por favor, contacta con RRHH para que generen tu primera identificación.</p>
+            </div>
+
+            {# === FIN DEL ESTILO PARA EL ESTADO VACÍO === #}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

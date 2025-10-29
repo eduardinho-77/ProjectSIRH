@@ -1,0 +1,76 @@
+<!-- templates/home.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA LA PÁGINA DE BIENVENIDA
+Rol: Especialista UI/UX
+Justificación: Estilos para crear un componente de bienvenida
+profesional y accionable, en lugar de una página de texto simple.
+================================================================
+-->
+<style>
+    .welcome-container {
+        max-width: 800px;
+        margin: 4rem auto;
+        text-align: center;
+    }
+    .welcome-panel {
+        background-color: #ffffff;
+        padding: 3rem 2.5rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--card-shadow);
+    }
+    .welcome-icon {
+        width: 70px;
+        height: 70px;
+        background-color: var(--primary-color);
+        color: white;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+    .welcome-icon svg {
+        width: 32px;
+        height: 32px;
+    }
+    .welcome-panel h1 {
+        font-size: 2.25rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+    .welcome-panel p {
+        color: #6c757d;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+    .welcome-actions {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="welcome-container">
+    <div class="welcome-panel">
+        <div class="welcome-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm14-4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM8.67 13.5c.63 1.11 1.83 1.84 3.18 1.98V17h-2v2h6v-2h-2v-1.52c1.35-.14 2.55-.87 3.18-1.98H8.67zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"></path></svg>
+        </div>
+        <h1>Bienvenido a Talent-Core Hub</h1>
+        <p>La plataforma central para la gestión del talento de su organización. Utilice los accesos directos o el menú de navegación para comenzar.</p>
+        <div class="welcome-actions">
+            <a href="{% url 'employee_list' %}" class="btn btn-primary btn-lg">Gestionar Empleados</a>
+            {% if user.is_staff %}
+                <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary btn-lg">Panel de Admin</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

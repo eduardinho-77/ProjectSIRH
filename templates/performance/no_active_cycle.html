@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL ESTADO VACÍO
+Rol: Especialista UI/UX
+Justificación: Estilos para crear un componente de estado vacío
+consistente, claro y profesional, reutilizando el patrón de diseño
+establecido en otras partes de la aplicación para una mejor UX.
+================================================================
+-->
+<style>
+    .empty-state-container {
+        max-width: 650px;
+        margin: 4rem auto;
+        text-align: center;
+    }
+    .empty-state-card {
+        background-color: #ffffff;
+        padding: 3rem 2rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--card-shadow);
+    }
+    .empty-state-icon {
+        width: 60px;
+        height: 60px;
+        color: #ced4da; /* Gray 400 */
+        margin-bottom: 1.5rem;
+    }
+    .empty-state-card h4 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--text-color-dark);
+    }
+    .empty-state-card p {
+        color: #6c757d;
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="empty-state-container">
+    <div class="empty-state-card">
+        <div class="empty-state-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar-x" viewBox="0 0 16 16">
+                <path d="M6.146 7.146a.5.5 0 0 1 .708 0L8 8.293l1.146-1.147a.5.5 0 1 1 .708.708L8.707 9l1.147 1.146a.5.5 0 0 1-.708.708L8 9.707l-1.146 1.147a.5.5 0 0 1-.708-.708L7.293 9 6.146 7.854a.5.5 0 0 1 0-.708z"/>
+                <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/>
+            </svg>
+        </div>
+        <h4>No hay ciclos de evaluación activos</h4>
+        <p>Actualmente, no hay ningún proceso de evaluación o revisión de desempeño en curso. Por favor, contacta con RRHH si necesitas más información.</p>
+    </div>
+</div>
+{% endblock %}

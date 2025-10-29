@@ -1,0 +1,115 @@
+<!-- templates/leaves/partials/request_row.html -->
+
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL WIDGET
+Rol: Especialista UI/UX
+Justificación: Estilos para transformar la fila de solicitud en un
+componente de "tarjeta de acción" claro, escaneable y que preserva
+el contexto después de la acción. Estilos autocontenidos para HTMX.
+================================================================
+-->
+<style>
+    .approval-request-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        background-color: #ffffff;
+        margin-bottom: 0.75rem;
+        transition: background-color 0.3s ease;
+    }
+    .request-info h5 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    .request-details {
+        font-size: 0.875rem;
+        color: #6c757d; /* Gray 600 */
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    .request-details span {
+        display: flex;
+        align-items: center;
+    }
+    .request-details svg {
+        margin-right: 0.5rem;
+        flex-shrink: 0;
+    }
+    .request-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-shrink: 0;
+        margin-left: 1rem;
+    }
+    .status-badge {
+        font-weight: 500;
+        padding: 0.5em 0.8em;
+        border-radius: 0.375rem;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .status-badge.bg-success {
+        background-color: #d1e7dd !important; /* Bootstrap success light bg */
+        color: #0f5132 !important; /* Bootstrap success dark text */
+    }
+    .status-badge.bg-danger {
+        background-color: #f8d7da !important; /* Bootstrap danger light bg */
+        color: #842029 !important; /* Bootstrap danger dark text */
+    }
+    /* Estilo para fila procesada */
+    .approval-request-row.processed {
+        background-color: #f8f9fa; /* Gray 100 */
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+
+<div id="request-row-{{ request.pk }}" class="approval-request-row {% if request.status != 'PENDING' %}processed{% endif %}">
+    <div class="request-info">
+        <h5>{{ request.employee.user.get_full_name }}</h5>
+        <div class="request-details">
+            <span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-calendar-range" viewBox="0 0 16 16"><path d="M9 7a1 1 0 0 1 1-1h5v1h-5a1 1 0 0 1-1-1zM1 9h4a1 1 0 0 1 0 2H1a1 1 0 0 1 0-2zm7 3h5a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2zM1 5h4a1 1 0 0 1 0 2H1a1 1 0 0 1 0-2z"/><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM2 2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1H2z"/></svg>
+                {{ request.start_date|date:"d/m/Y" }} - {{ request.end_date|date:"d/m/Y" }}
+            </span>
+            <span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-tag-fill" viewBox="0 0 16 16"><path d="M2 1a1 1 0 0 0-1 1v4.586a1 1 0 0 0 .293.707l7 7a1 1 0 0 0 1.414 0l4.586-4.586a1 1 0 0 0 0-1.414l-7-7A1 1 0 0 0 6.586 1H2zm4 3.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg>
+                {{ request.get_leave_type_display }}
+            </span>
+        </div>
+    </div>
+
+    <div class="request-actions">
+        {% if request.status == 'PENDING' %}
+            <button class="btn btn-sm btn-outline-danger"
+                    hx-post="{% url 'leave_request_process' request.pk 'reject' %}"
+                    hx-target="#request-row-{{ request.pk }}"
+                    hx-swap="outerHTML">
+                Rechazar
+            </button>
+            <button class="btn btn-sm btn-success"
+                    hx-post="{% url 'leave_request_process' request.pk 'approve' %}"
+                    hx-target="#request-row-{{ request.pk }}"
+                    hx-swap="outerHTML">
+                Aprobar
+            </button>
+        {% else %}
+            <span class="status-badge bg-{% if request.status == 'APPROVED' %}success{% else %}danger{% endif %}">
+                {% if request.status == 'APPROVED' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>
+                {% else %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-circle-fill" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293 5.354 4.646z"/></svg>
+                {% endif %}
+                {{ request.get_status_display }}
+            </span>
+        {% endif %}
+    </div>
+</div>

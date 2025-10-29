@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: 85.6mm 53.98mm;
+            margin: 4mm; /* Margen exterior */
+        }
+        body {
+            font-family: sans-serif;
+            font-size: 8pt;
+            margin: 0;
+        }
+        .card-table {
+            width: 100%;
+            border-spacing: 0; /* Sin espacio entre celdas */
+        }
+        .photo-cell {
+            width: 30mm; /* Ancho fijo */
+            vertical-align: top;
+            text-align: center; /* Centra el contenido dentro de la celda */
+        }
+        .data-cell {
+            vertical-align: top;
+            padding-left: 4mm;
+        }
+        /* Contenedor Div para las imágenes */
+        .image-container {
+            width: 95%;
+            text-align: center;
+        }
+        .photo {
+            width: 25mm;
+            height: 28mm;
+            border: 1px solid #ddd;
+            object-fit: cover;
+            /* --- AJUSTE ESTÉTICO FINAL: 3mm de margen --- */
+            margin-bottom: 3mm;
+        }
+        .qr {
+            width: 18mm;
+            height: 18mm;
+        }
+        .name {
+            font-size: 11pt;
+            font-weight: bold;
+            margin: 0 0 3mm 0;
+        }
+        p {
+            margin: 0 0 2mm 0;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 2mm 0;
+        }
+    </style>
+</head>
+<body>
+    <table class="card-table">
+        <tr>
+            <td class="photo-cell">
+                {# --- INICIO: Contenedores de Bloque para asegurar el flujo vertical --- #}
+
+                <div class="image-container">
+                    {% if photo_image %}
+                        <img src="data:image/jpeg;base64,{{ photo_image }}" class="photo">
+                    {% else %}
+                        <div class="photo"></div>
+                    {% endif %}
+                </div>
+
+                <div class="image-container">
+                    <img src="data:image/png;base64,{{ qr_image }}" class="qr">
+                </div>
+
+                {# --- FIN: Contenedores de Bloque --- #}
+            </td>
+            <td class="data-cell">
+                <p class="name">{{ employee.user.get_full_name|upper }}</p>
+
+                <p><strong>Puesto:</strong><br>{{ employee.job_title }}</p>
+                <p><strong>Departamento:</strong><br>{{ employee.department }}</p>
+
+                <hr>
+
+                <p><strong>ID:</strong><br>{{ employee.employee_id }}</p>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

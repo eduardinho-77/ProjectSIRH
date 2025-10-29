@@ -1,0 +1,116 @@
+<!-- templates/leaves/leaverequest_form.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL FORMULARIO
+Rol: Especialista UI/UX
+Justificación: Estilos para centrar el formulario y darle una
+apariencia profesional contenida dentro de una tarjeta.
+================================================================
+-->
+<style>
+    .form-container {
+        max-width: 700px;
+        margin: 2rem auto; /* Centra el formulario en la página */
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem; /* Espacio entre los botones */
+        margin-top: 1.5rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h4 mb-0">Solicitar Ausencia</h2>
+        </div>
+        <div class="card-body">
+            <p class="card-text text-muted">Rellena los detalles de tu solicitud. Será enviada a tu manager para su aprobación.</p>
+
+            <form method="post" id="leave-request-form">
+                {% csrf_token %}
+
+                <!-- Renderizado individual de campos para control de estilo -->
+
+                <div class="mb-3">
+                    {{ form.leave_type.label_tag }}
+                    {{ form.leave_type }}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.start_date.label_tag }}
+                        {{ form.start_date }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.end_date.label_tag }}
+                        {{ form.end_date }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form.reason.label_tag }}
+                    {{ form.reason }}
+                </div>
+
+                <div class="form-check">
+                    {{ form.is_paid }}
+                    {{ form.is_paid.label_tag }}
+                </div>
+
+                <!-- Fin del renderizado individual -->
+
+                <div class="form-actions">
+                    <a href="{% url 'home' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Enviar Solicitud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--
+================================================================
+INICIO DEL SCRIPT PARA APLICAR CLASES DE BOOTSTRAP
+Rol: Especialista UI/UX
+Justificación: Este script es indispensable para aplicar las clases de
+estilo de Bootstrap a los campos generados por Django, sin alterar
+la lógica del backend ni los archivos forms.py. Es una mejora segura
+y puramente visual.
+================================================================
+-->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('leave-request-form');
+        if (form) {
+            // Aplicar clase a labels, excepto al de checkbox
+            form.querySelectorAll('label:not(.form-check-label)').forEach(label => {
+                label.classList.add('form-label');
+            });
+
+            // Aplicar clases a los campos de entrada
+            form.querySelectorAll('input, select, textarea').forEach(field => {
+                if (field.type === 'checkbox') {
+                    field.classList.add('form-check-input');
+                    // Aseguramos que el label del checkbox también tenga su clase
+                    const label = form.querySelector(`label[for="${field.id}"]`);
+                    if(label) label.classList.add('form-check-label');
+                } else if (field.tagName === 'SELECT') {
+                    field.classList.add('form-select');
+                } else if (field.tagName === 'TEXTAREA') {
+                    field.classList.add('form-control');
+                } else {
+                    field.classList.add('form-control');
+                }
+            });
+        }
+    });
+</script>
+<!-- FIN DEL SCRIPT -->
+
+{% endblock %}

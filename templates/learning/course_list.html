@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL CATÁLOGO DE CURSOS
+Rol: Especialista UI/UX
+Justificación: Estilos para crear un catálogo de cursos moderno
+con un diseño de cuadrícula, tarjetas interactivas y filtros mejorados.
+Esta estructura es indispensable para una experiencia de usuario atractiva.
+================================================================
+-->
+<style>
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+    }
+    .page-header p {
+        color: #6c757d;
+    }
+    .filter-bar {
+        background-color: #ffffff;
+        padding: 1rem 1.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--card-shadow);
+    }
+    .course-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+    .course-card-link {
+        text-decoration: none;
+        color: inherit;
+        display: flex; /* Para que el contenido interno ocupe toda la altura */
+    }
+    .course-card {
+        background-color: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    .course-card-link:hover .course-card {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    .course-card-body {
+        padding: 1.25rem;
+        flex-grow: 1; /* Permite que el cuerpo crezca y empuje el pie hacia abajo */
+    }
+    .course-card-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.8rem;
+        color: #6c757d;
+        margin-bottom: 0.75rem;
+    }
+    .course-card-meta span {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .course-card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        /* Limitar el título a 2 líneas */
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-height: 2.6rem; /* Altura para 2 líneas aprox. */
+    }
+    .course-card-description {
+        font-size: 0.9rem;
+        color: #495057;
+        /* Limitar descripción a 3 líneas */
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .course-card-footer {
+        padding: 1rem 1.25rem;
+        background-color: #f8f9fa;
+        border-top: 1px solid var(--border-color);
+        font-weight: 500;
+        color: var(--primary-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="page-header mb-4">
+    <h1>Catálogo de Formación</h1>
+    <p>Invierte en tu desarrollo. Explora los cursos disponibles y haz crecer tus habilidades.</p>
+</div>
+
+<!-- Barra de Filtros -->
+<form method="get" class="filter-bar mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md">
+            <label for="category-select" class="form-label visually-hidden">Categoría</label>
+            <select name="category" id="category-select" class="form-select">
+                <option value="">Todas las categorías</option>
+                {% for category in categories %}<option value="{{ category }}" {% if request.GET.category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md">
+            <label for="modality-select" class="form-label visually-hidden">Modalidad</label>
+            <select name="modality" id="modality-select" class="form-select">
+                <option value="">Todas las modalidades</option>
+                {% for value, name in modalities %}<option value="{{ value }}" {% if request.GET.modality == value %}selected{% endif %}>{{ name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-auto">
+            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+        </div>
+        <div class="col-md-auto">
+            <a href="{% url 'course_list' %}" class="btn btn-outline-secondary w-100">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<!-- Cuadrícula de Cursos -->
+<div class="course-grid">
+    {% for course in courses %}
+    <a href="{% url 'course_detail' course.pk %}" class="course-card-link">
+        <div class="card course-card">
+            <div class="course-card-body">
+                <div class="course-card-meta">
+                    <span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-tag" viewBox="0 0 16 16"><path d="M6 4.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm-1 0a.5.5 0 1 0-1 0 .5.5 0 0 0 1 0z"/><path d="M2 1h4.586a1 1 0 0 1 .707.293l7 7a1 1 0 0 1 0 1.414l-4.586 4.586a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 1 6.586V2a1 1 0 0 1 1-1zm0 5.586 7 7L13.586 9l-7-7H2v4.586z"/></svg>
+                        {{ course.category }}
+                    </span>
+                    <span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-display" viewBox="0 0 16 16"><path d="M0 4s0-2 2-2h12s2 0 2 2v6s0 2-2 2h-4v1h3a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2h3v-1H2s-2 0-2-2V4zm15 0a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/></svg>
+                        {{ course.get_modality_display }}
+                    </span>
+                </div>
+                <h5 class="course-card-title">{{ course.title }}</h5>
+                <p class="course-card-description">{{ course.description|truncatewords:20 }}</p>
+            </div>
+            <div class="course-card-footer">
+                <span>Ver Curso</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"/></svg>
+            </div>
+        </div>
+    </a>
+    {% empty %}
+        {# Este 'col-span-full' no funcionará directamente, pero el layout se ajustará. Se puede mejorar si se necesita #}
+        <div class="col-12">
+            <div class="alert alert-secondary text-center">No se encontraron cursos que coincidan con tus filtros.</div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

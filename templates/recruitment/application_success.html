@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA LA PÁGINA DE ÉXITO
+Rol: Especialista UI/UX
+Justificación: Estilos para crear una página de confirmación visualmente
+atractiva, con un icono de éxito prominente y un diseño centrado
+que proporciona una experiencia de usuario profesional y tranquilizadora.
+================================================================
+-->
+<style>
+    .success-container {
+        max-width: 600px;
+        margin: 4rem auto;
+        text-align: center;
+    }
+    .success-card {
+        background-color: #ffffff;
+        padding: 3rem 2rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--card-shadow);
+    }
+    .success-icon {
+        width: 80px;
+        height: 80px;
+        background-color: #d1e7dd; /* Bootstrap success light bg */
+        color: #0f5132; /* Bootstrap success dark text */
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+    .success-icon svg {
+        width: 40px;
+        height: 40px;
+    }
+    .success-card h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    .success-card p {
+        color: #6c757d;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="success-container">
+    <div class="success-card">
+        <div class="success-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check2" viewBox="0 0 16 16">
+                <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
+            </svg>
+        </div>
+        <h1>¡Gracias por postular!</h1>
+        <p>Hemos recibido tu información y CV. El equipo de reclutamiento revisará tu perfil y se pondrá en contacto contigo si se ajusta a lo que buscamos.</p>
+        <a href="{% url 'job_opening_list' %}" class="btn btn-primary">Volver a las ofertas</a>
+    </div>
+</div>
+{% endblock %}

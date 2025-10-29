@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL DASHBOARD
+Rol: Especialista UI/UX
+Justificación: Estilos para organizar la información del dashboard
+con una jerarquía visual clara (Widgets de Prioridad vs. Operaciones Diarias)
+y mejorar la legibilidad y el espaciado.
+================================================================
+-->
+<style>
+    .page-header {
+        margin-bottom: 2.5rem;
+    }
+    .page-header h1 {
+        font-size: 2.25rem;
+        font-weight: 600;
+        color: var(--text-color-dark);
+    }
+    .page-header p {
+        font-size: 1.1rem;
+        color: #6c757d; /* Gray 600 */
+    }
+
+    /* Estilo para los widgets de alta prioridad (Onboarding, Offboarding, etc.) */
+    .priority-widget {
+        background-color: #ffffff;
+        border-left: 5px solid;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--card-shadow);
+        border-radius: 0.5rem;
+    }
+    .priority-widget-onboarding { border-color: var(--primary-color); }
+    .priority-widget-offboarding { border-color: #dc3545; } /* Danger color */
+    .priority-widget-peer-eval { border-color: #ffc107; } /* Warning color */
+
+    .priority-widget .widget-title {
+        display: flex;
+        align-items: center;
+        font-size: 1.25rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+    .priority-widget .widget-title svg {
+        margin-right: 0.75rem;
+        flex-shrink: 0;
+    }
+    .priority-widget p {
+        margin-bottom: 1rem;
+    }
+
+    /* Ajustes a las tarjetas de operaciones diarias */
+    .dashboard-grid .card-body p {
+        margin-bottom: 0.5rem;
+    }
+    .dashboard-grid .card-body strong {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    .dashboard-grid .card-body .btn {
+        margin-top: 0.5rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div id="dashboard-content">
+
+    <!-- Cabecera de la página -->
+    <div class="page-header">
+        <h1>Bienvenido, {{ employee.user.first_name }}</h1>
+        <p>Aquí tienes un resumen de tus tareas y actividades.</p>
+    </div>
+
+    <!-- Widgets de Alta Prioridad -->
+
+    <!-- Widget de Evaluaciones de Pares Pendientes (Sprint 10) -->
+    {% if pending_peer_evaluations %}
+    <div class="priority-widget priority-widget-peer-eval">
+        <h4 class="widget-title">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-people-fill" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path fill-rule="evenodd" d="M5.216 14A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
+            Acciones de Evaluación 360° Pendientes
+        </h4>
+        <p>Tus compañeros han solicitado tu feedback. Por favor, completa las siguientes evaluaciones:</p>
+        <ul class="list-group list-group-flush">
+            {% for nomination in pending_peer_evaluations %}
+            <li class="list-group-item bg-transparent px-0">
+                <a href="{% url 'complete_peer_evaluation' nomination.pk %}">
+                    Evaluar a <strong>{{ nomination.evaluation.employee.user.get_full_name }}</strong>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Widget de Onboarding (Sprint 4) -->
+    {% if active_onboarding %}
+        {% include 'workflows/partials/onboarding_widget.html' with checklist=active_onboarding %}
+    {% endif %}
+
+    <!-- Widget de Offboarding (Sprint 9) -->
+    {% if active_offboarding %}
+    <div class="priority-widget priority-widget-offboarding">
+         <h4 class="widget-title">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-box-arrow-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0v2z"/><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3z"/></svg>
+            Proceso de Salida en Curso
+        </h4>
+        <p>Por favor, completa las siguientes tareas para finalizar tu ciclo en la empresa.</p>
+        <ul class="list-group list-group-flush">
+            {% for task in active_offboarding.tasks.all %}
+                {% include 'workflows/partials/offboarding_task_item.html' %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Cuadrícula de Operaciones Diarias -->
+    <div class="row g-4 dashboard-grid">
+
+        <!-- Columna Izquierda: Empleado (Fichaje y Ausencias) -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Mis Tareas Diarias</div>
+                <div class="card-body">
+                    <!-- Widget de Control Horario -->
+                    <div class="mb-4">
+                        <h5>Control Horario</h5>
+                        {% include "timesheet/partials/clock_widget.html" %}
+                    </div>
+                    <hr>
+                    <!-- Widget de Gestión de Ausencias -->
+                    <div>
+                        <h5>Gestión de Ausencias</h5>
+                        <p>Días de vacaciones disponibles: <strong>{{ employee.vacation_days }}</strong></p>
+                        <a href="{% url 'leave_request_new' %}" class="btn btn-primary">Solicitar Ausencia</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Widgets para el Manager -->
+        {% if is_manager %}
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Tareas de Aprobación de Equipo</div>
+                <div class="card-body">
+
+                    <!-- Solicitudes de Ausencia -->
+                    <h5 class="mb-3">Ausencias</h5>
+                    <div id="pending-leave-requests-list" class="mb-4">
+                        {% for request in pending_leave_requests %}
+                            {% include 'leaves/partials/request_row.html' %}
+                        {% empty %}
+                            <p class="text-muted small">No hay solicitudes de ausencia pendientes.</p>
+                        {% endfor %}
+                    </div>
+                    <hr>
+
+                    <!-- Solicitudes de Formación -->
+                    <h5 class="mb-3 mt-4">Formación</h5>
+                    <div id="pending-enrollment-requests-list" class="mb-4">
+                        {% for request in pending_enrollment_requests %}
+                            {% include 'learning/partials/enrollment_request_row.html' %}
+                        {% empty %}
+                            <p class="text-muted small">No hay solicitudes de formación pendientes.</p>
+                        {% endfor %}
+                    </div>
+                    <hr>
+
+                    <!-- Solicitudes de Horas Extra -->
+                    <h5 class="mb-3 mt-4">Horas Extra</h5>
+                    <div id="pending-overtime-list" class="mb-4">
+                        {% for request in pending_overtime_requests %}
+                            {% include 'timesheet/partials/overtime_request_row.html' %}
+                        {% empty %}
+                            <p class="text-muted small">No hay solicitudes de horas extra pendientes.</p>
+                        {% endfor %}
+                    </div>
+                    <hr>
+
+                    <!-- Aprobación de Nominaciones 360° -->
+                    <h5 class="mb-3 mt-4">Nominaciones de Pares (360°)</h5>
+                    <div id="pending-nominations-list" class="mb-4">
+                        {% for nomination in pending_nominations %}
+                            {% include 'performance/partials/nomination_row_manager.html' %}
+                        {% empty %}
+                            <p class="text-muted small">No hay nominaciones pendientes de aprobación.</p>
+                        {% endfor %}
+                    </div>
+                    <hr>
+
+                    <!-- Acciones de Reclutamiento -->
+                    <h5 class="mb-3 mt-4">Reclutamiento</h5>
+                    <a href="{% url 'vacancy_request_new' %}" class="btn btn-outline-primary">Solicitar Nueva Vacante</a>
+
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

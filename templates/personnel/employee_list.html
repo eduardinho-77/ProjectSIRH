@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA LA TABLA
+Rol: Especialista UI/UX
+Justificación: Estilos para mejorar la legibilidad de la tabla,
+alinear verticalmente el contenido y refinar la apariencia de
+los encabezados y las filas, todo dentro de un contenedor de tarjeta.
+================================================================
+-->
+<style>
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin-bottom: 0;
+    }
+    .table-container {
+        /* Elimina el padding del card-body para que la tabla se ajuste al borde */
+        padding: 0 !important;
+    }
+    .employee-table {
+        margin-bottom: 0; /* La tabla ya no necesita margen inferior */
+    }
+    .employee-table thead th {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        color: #6c757d; /* Gray 600 */
+        background-color: #f8f9fa; /* Gray 100 */
+        border-bottom-width: 2px;
+    }
+    .employee-table tbody td {
+        vertical-align: middle;
+    }
+    .employee-table .btn {
+        font-weight: 500;
+    }
+    .empty-row td {
+        text-align: center;
+        padding: 3rem;
+        color: #6c757d;
+        font-style: italic;
+    }
+    .card-footer {
+        background-color: #f8f9fa; /* Ligeramente diferente para destacar */
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="page-header">
+            <h1>Gestión de Personal</h1>
+        </div>
+        <a href="{% url 'employee_add' %}" class="btn btn-primary">Añadir Empleado</a>
+    </div>
+
+    <div class="card-body table-container">
+        <table class="table table-hover employee-table">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Apellidos</th>
+                    <th>Puesto</th>
+                    <th>Departamento</th>
+                    <th>Email</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in employees %}
+                <tr>
+                    <td>{{ employee.user.first_name }}</td>
+                    <td>{{ employee.user.last_name }}</td>
+                    <td>{{ employee.job_title }}</td>
+                    <td>{{ employee.department }}</td>
+                    <td>{{ employee.user.email }}</td>
+                    <td>
+                        <a href="{% url 'employee_detail' employee.pk %}" class="btn btn-sm btn-outline-secondary">Ver Detalles</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="empty-row">
+                    <td colspan="6">No hay empleados registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="card-footer">
+        <nav aria-label="Navegación de empleados">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Anterior</span>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active" aria-current="page">
+                    <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Siguiente</span>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

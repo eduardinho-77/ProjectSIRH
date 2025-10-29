@@ -1,0 +1,180 @@
+<!-- templates/learning/course_detail.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS (VERSIÓN REVISADA)
+Rol: Especialista UI/UX
+Justificación: Se abandona el layout de 2 columnas en favor de un
+flujo único y centrado. Se crea un "Panel de Estado" prominente que
+integra la acción en el contenido principal, resolviendo el problema
+de "aislamiento" del diseño anterior.
+================================================================
+-->
+<style>
+    .course-detail-container {
+        max-width: 900px;
+        margin: 2rem auto;
+    }
+    .page-header {
+        margin-bottom: 1.5rem;
+    }
+    .page-header h1 {
+        font-size: 2.25rem;
+        font-weight: 600;
+    }
+    .page-header .course-meta {
+        font-size: 1rem;
+        color: #6c757d;
+    }
+
+    /* Panel de Estado y Acción */
+    .status-panel {
+        padding: 2rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border-color);
+        background-color: #ffffff;
+        margin-bottom: 2rem;
+    }
+    .status-panel.call-to-action {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .status-panel-icon {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .status-panel-icon .icon-wrapper {
+        flex-shrink: 0;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .status-panel-icon svg {
+        width: 28px;
+        height: 28px;
+        color: white;
+    }
+    .status-panel-text h5 {
+        font-weight: 600;
+        font-size: 1.25rem;
+        margin-bottom: 0.25rem;
+    }
+    .status-panel-text p {
+        margin-bottom: 0;
+        color: #6c757d;
+    }
+
+    /* Colores por estado */
+    .status-pending .icon-wrapper { background-color: #ffc107; }
+    .status-approved .icon-wrapper { background-color: #198754; }
+    .status-rejected .icon-wrapper { background-color: #dc3545; }
+    .status-completed .icon-wrapper { background-color: #0dcaf0; }
+
+    .course-description-card .card-body {
+        padding: 2rem;
+    }
+    .course-description-card h4 {
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    .course-description-card p {
+        line-height: 1.7;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="course-detail-container">
+    <div class="page-header">
+        <h1>{{ course.title }}</h1>
+        <p class="course-meta"><strong>Categoría:</strong> {{ course.category }} | <strong>Modalidad:</strong> {{ course.get_modality_display }}</p>
+    </div>
+
+    <!-- Panel de Estado/Acción Dinámico -->
+    {% if enrollment %}
+        {% if enrollment.status == 'PENDING' %}
+            <div class="status-panel status-pending">
+                <div class="status-panel-icon">
+                    <div class="icon-wrapper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"></path></svg></div>
+                    <div class="status-panel-text">
+                        <h5>Pendiente de Aprobación</h5>
+                        <p>Tu solicitud está esperando la revisión de tu manager.</p>
+                    </div>
+                </div>
+            </div>
+        {% elif enrollment.status == 'APPROVED' %}
+            <div class="status-panel status-approved">
+                <div class="status-panel-icon">
+                    <div class="icon-wrapper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"></path></svg></div>
+                    <div class="status-panel-text">
+                        <h5>¡Inscrito!</h5>
+                        <p>Ya eres parte de este curso. ¡Mucho éxito!</p>
+                    </div>
+                </div>
+            </div>
+        {% elif enrollment.status == 'REJECTED' %}
+            <div class="status-panel status-rejected">
+                <div class="status-panel-icon">
+                    <div class="icon-wrapper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"></path></svg></div>
+                    <div class="status-panel-text">
+                        <h5>Solicitud Rechazada</h5>
+                        <p>Habla con tu manager para más detalles sobre esta decisión.</p>
+                    </div>
+                </div>
+            </div>
+        {% elif enrollment.status == 'COMPLETED' %}
+            <div class="status-panel status-completed">
+                <div class="status-panel-icon">
+                    <div class="icon-wrapper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM11 18h2v-2h-2v2zm1-4c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .55.45 1 1 1z"></path></svg></div>
+                    <div class="status-panel-text">
+                        <h5>Curso Completado</h5>
+                        <p>¡Felicitaciones! Has finalizado esta formación con éxito.</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="status-panel call-to-action">
+            <div class="status-panel-text">
+                <h5>¿Listo para empezar?</h5>
+                <p>Inscríbete ahora para mejorar tus habilidades y avanzar en tu carrera.</p>
+            </div>
+            <form action="{% url 'enroll_in_course' course.pk %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-lg">Inscribirme ahora</button>
+            </form>
+        </div>
+    {% endif %}
+
+    <!-- Contenido del Curso -->
+    <div class="card course-description-card">
+        <div class="card-body">
+            <h4>Acerca de este curso</h4>
+            <p>{{ course.description|linebreaks }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Mensajes de Toast -->
+{% if messages %}
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+        {% for message in messages %}
+            <div class="toast show align-items-center text-bg-{{ message.tags }} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">{{ message }}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% endblock %}

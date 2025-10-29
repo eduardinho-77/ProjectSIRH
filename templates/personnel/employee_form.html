@@ -1,0 +1,137 @@
+<!-- templates/personnel/employee_form.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL FORMULARIO
+Rol: Especialista UI/UX
+Justificación: Estilos para un formulario administrativo complejo,
+organizado en secciones lógicas para mejorar la usabilidad y la
+eficiencia en la entrada de datos.
+================================================================
+-->
+<style>
+    .form-container {
+        max-width: 900px; /* Más ancho para un formulario con más campos */
+        margin: 2rem auto;
+    }
+    .form-section-title {
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="h4 mb-0">Añadir Nuevo Empleado</h1>
+        </div>
+        <div class="card-body">
+            <p class="card-text text-muted">Complete los siguientes campos para crear un nuevo expediente de empleado en el sistema.</p>
+
+            <form method="post" id="add-employee-form" class="mt-4">
+                {% csrf_token %}
+
+                <!-- SECCIÓN 1: DATOS PERSONALES -->
+                <h5 class="form-section-title">Datos Personales</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.first_name.label_tag }}
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.last_name.label_tag }}
+                        {{ form.last_name }}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    {{ form.email.label_tag }}
+                    {{ form.email }}
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.personal_id_number.label_tag }}
+                        {{ form.personal_id_number }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.phone_number.label_tag }}
+                        {{ form.phone_number }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.birth_date.label_tag }}
+                        {{ form.birth_date }}
+                    </div>
+                </div>
+                 <div class="mb-3">
+                    {{ form.address.label_tag }}
+                    {{ form.address }}
+                </div>
+
+
+                <hr class="my-4">
+
+                <!-- SECCIÓN 2: DATOS ORGANIZACIONALES -->
+                <h5 class="form-section-title">Datos Organizacionales</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.job_title.label_tag }}
+                        {{ form.job_title }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.department.label_tag }}
+                        {{ form.department }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.start_date.label_tag }}
+                        {{ form.start_date }}
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'employee_list' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-success">Guardar Empleado</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--
+================================================================
+INICIO DEL SCRIPT PARA APLICAR CLASES DE BOOTSTRAP
+================================================================
+-->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('add-employee-form');
+        if (form) {
+            form.querySelectorAll('label').forEach(label => {
+                label.classList.add('form-label');
+            });
+            form.querySelectorAll('input, select, textarea').forEach(field => {
+                if (field.tagName === 'SELECT') {
+                    field.classList.add('form-select');
+                } else {
+                    field.classList.add('form-control');
+                }
+            });
+        }
+    });
+</script>
+<!-- FIN DEL SCRIPT -->
+
+{% endblock %}

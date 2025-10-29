@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL DASHBOARD DEL MANAGER
+Rol: Especialista UI/UX
+(Estilos sin cambios respecto a la versión anterior)
+================================================================
+-->
+<style>
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+    }
+    .page-header p {
+        color: #6c757d;
+    }
+    .performance-table thead th {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        color: #6c757d;
+        background-color: #f8f9fa;
+    }
+    .performance-table tbody td {
+        vertical-align: middle;
+    }
+    /* Estilo para la celda del usuario */
+    .user-cell {
+        display: flex;
+        align-items: center;
+    }
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        background-color: #e9ecef;
+        border-radius: 50%;
+        margin-right: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        color: #495057;
+    }
+    .user-info .user-name {
+        font-weight: 500;
+        color: var(--text-color-dark);
+    }
+    .user-info .user-title {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    .empty-row td {
+        text-align: center;
+        padding: 3rem;
+        color: #6c757d;
+    }
+    .status-badge {
+        font-weight: 500;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="page-header mb-4">
+    <h1>Panel de Desempeño de Equipo</h1>
+    {% if active_cycle %}
+        <p class="lead mb-0">Seguimiento del ciclo: <strong>{{ active_cycle.name }}</strong></p>
+    {% endif %}
+</div>
+
+{% if active_cycle %}
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover performance-table mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 40%;">Empleado</th>
+                        <th style="width: 40%;">Estado de la Evaluación</th>
+                        <th style="width: 20%;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for evaluation in team_evaluations %}
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar">
+                                    {{ evaluation.employee.user.first_name|first }}{{ evaluation.employee.user.last_name|first }}
+                                </div>
+                                <div class="user-info">
+                                    <div class="user-name">{{ evaluation.employee.user.get_full_name }}</div>
+                                    <div class="user-title">{{ evaluation.employee.job_title }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge rounded-pill status-badge
+                                {% if evaluation.status == 'PENDING_SELF' %}text-bg-warning
+                                {% elif evaluation.status == 'PENDING_MANAGER' %}text-bg-primary
+                                {% elif evaluation.status == 'COMPLETED' %}text-bg-success
+                                {% else %}text-bg-secondary{% endif %}">
+                                {{ evaluation.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {# ========================================== #}
+                            {# INICIO DE LA CORRECCIÓN APLICADA           #}
+                            {# ========================================== #}
+                            <a href="{% url 'employee_performance_dashboard' evaluation.employee.pk %}" class="btn btn-sm btn-outline-secondary">
+                                Ver Detalles
+                            </a>
+                            {# ========================================== #}
+                            {# FIN DE LA CORRECCIÓN APLICADA              #}
+                            {# ========================================== #}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr class="empty-row">
+                        <td colspan="3">No hay evaluaciones activas para tu equipo en este ciclo.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="card text-center p-5">
+        <div class="mx-auto mb-3" style="width: 60px; height: 60px; color: #ced4da;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-calendar-x" viewBox="0 0 16 16"><path d="M6.146 7.146a.5.5 0 0 1 .708 0L8 8.293l1.146-1.147a.5.5 0 1 1 .708.708L8.707 9l1.147 1.146a.5.5 0 0 1-.708.708L8 9.707l-1.146 1.147a.5.5 0 0 1-.708-.708L7.293 9 6.146 7.854a.5.5 0 0 1 0-.708z"/><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/></svg>
+        </div>
+        <h4 class="h5">No hay ningún ciclo de evaluación activo</h4>
+        <p class="text-muted">No se requiere ninguna acción en este momento. RRHH iniciará el próximo ciclo de evaluación cuando corresponda.</p>
+    </div>
+{% endif %}
+{% endblock %}

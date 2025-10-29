@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL FORMULARIO
+Rol: Especialista UI/UX
+Justificación: Estilos para centrar el formulario y darle una
+apariencia profesional contenida dentro de una tarjeta, consistente
+con los otros formularios de la aplicación.
+================================================================
+-->
+<style>
+    .form-container {
+        max-width: 700px;
+        margin: 2rem auto;
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h4 mb-0">Registrar Horas Extra</h2>
+        </div>
+        <div class="card-body">
+            <p class="card-text text-muted">Completa los detalles de las horas extra trabajadas. La solicitud será enviada a tu manager para su aprobación.</p>
+
+            <form method="post" id="overtime-form" class="mt-4">
+                {% csrf_token %}
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.date.label_tag }}
+                        {{ form.date }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.hours.label_tag }}
+                        {{ form.hours }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form.reason.label_tag }}
+                    {{ form.reason }}
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'overtime_list' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Enviar Solicitud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--
+================================================================
+INICIO DEL SCRIPT PARA APLICAR CLASES DE BOOTSTRAP
+Rol: Especialista UI/UX
+Justificación: Este script es indispensable para aplicar las clases de
+estilo de Bootstrap a los campos generados por Django, sin alterar
+la lógica del backend ni los archivos forms.py.
+================================================================
+-->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('overtime-form');
+        if (form) {
+            // Aplicar clase a labels
+            form.querySelectorAll('label').forEach(label => {
+                label.classList.add('form-label');
+            });
+
+            // Aplicar clases a los campos de entrada
+            form.querySelectorAll('input, textarea').forEach(field => {
+                field.classList.add('form-control');
+            });
+        }
+    });
+</script>
+<!-- FIN DEL SCRIPT -->
+
+{% endblock %}

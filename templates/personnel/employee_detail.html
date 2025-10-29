@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL PERFIL
+Rol: Especialista UI/UX
+Justificación: Estilos para crear un layout de dos columnas (Perfil + Pestañas)
+que mejora drásticamente la usabilidad al mantener el contexto del empleado
+siempre visible. Se refinan las pestañas, tablas y listas.
+================================================================
+-->
+<style>
+    .profile-header {
+        margin-bottom: 2rem;
+    }
+    .profile-header h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin-bottom: 0;
+    }
+    .profile-layout {
+        display: grid;
+        grid-template-columns: 300px 1fr; /* Columna fija para el perfil, el resto flexible */
+        gap: 2rem;
+    }
+    /* Tarjeta de Perfil a la Izquierda */
+    .profile-card {
+        padding: 1.5rem;
+    }
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        background-color: #e9ecef;
+        border-radius: 50%;
+        margin: 0 auto 1rem auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: #adb5bd;
+    }
+    .profile-card h4 {
+        text-align: center;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    .profile-card .text-muted {
+        text-align: center;
+        display: block;
+        margin-bottom: 1.5rem;
+    }
+    .profile-info-list {
+        list-style: none;
+        padding: 0;
+        font-size: 0.9rem;
+    }
+    .profile-info-list li {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f1f1f1;
+    }
+    .profile-info-list li:last-child {
+        border-bottom: none;
+    }
+    .profile-info-list strong {
+        color: #495057;
+    }
+    /* Contenido de Pestañas a la Derecha */
+    .tab-content-container .nav-pills .nav-link {
+        color: var(--text-color-dark);
+        font-weight: 500;
+    }
+    .tab-content-container .nav-pills .nav-link.active {
+        background-color: var(--primary-color);
+        color: white;
+    }
+    .tab-content-container .tab-pane {
+        padding: 1.5rem;
+    }
+    .table thead th {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        color: #6c757d;
+        background-color: #f8f9fa;
+    }
+    .table td {
+        vertical-align: middle;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="profile-header d-flex justify-content-between align-items-center">
+    <h1>Expediente de Empleado</h1>
+    <a href="{% url 'employee_list' %}" class="btn btn-sm btn-outline-secondary">Volver a la lista</a>
+</div>
+
+<div class="profile-layout">
+    <!-- Columna Izquierda: Tarjeta de Perfil -->
+    <aside class="profile-sidebar">
+        <div class="card profile-card">
+            <div class="profile-avatar">
+                <!-- Placeholder para la foto. Se puede reemplazar con <img src="{{ employee.photo.url }}"> si existe -->
+                <span>{{ employee.user.first_name|first }}{{ employee.user.last_name|first }}</span>
+            </div>
+            <h4>{{ employee.user.get_full_name }}</h4>
+            <span class="text-muted">{{ employee.job_title }}</span>
+            <hr>
+            <ul class="profile-info-list">
+                <li><span>Departamento</span> <strong>{{ employee.department }}</strong></li>
+                <li><span>ID Empleado</span> <strong>{{ employee.employee_id|default:"N/A" }}</strong></li>
+                <li><span>Email</span> <a href="mailto:{{ employee.user.email }}">{{ employee.user.email }}</a></li>
+                <li><span>Contratación</span> <strong>{{ employee.start_date|date:"d/m/Y" }}</strong></li>
+                {% if employee.end_date %}
+                <li class="text-danger"><span>Fecha de Salida</span> <strong>{{ employee.end_date|date:"d/m/Y" }}</strong></li>
+                {% endif %}
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Columna Derecha: Contenido de Pestañas -->
+    <div class="tab-content-container d-flex align-items-start">
+        <div class="nav flex-column nav-pills me-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+            <button class="nav-link active" id="v-pills-info-tab" data-bs-toggle="pill" data-bs-target="#v-pills-info" type="button" role="tab">Información</button>
+            <button class="nav-link" id="v-pills-docs-tab" data-bs-toggle="pill" data-bs-target="#v-pills-docs" type="button" role="tab">Documentos</button>
+            <button class="nav-link" id="v-pills-payroll-tab" data-bs-toggle="pill" data-bs-target="#v-pills-payroll" type="button" role="tab">Nóminas</button>
+            <button class="nav-link" id="v-pills-compensation-tab" data-bs-toggle="pill" data-bs-target="#v-pills-compensation" type="button" role="tab">Compensación</button>
+            <button class="nav-link" id="v-pills-assets-tab" data-bs-toggle="pill" data-bs-target="#v-pills-assets" type="button" role="tab">Activos</button>
+            <button class="nav-link" id="v-pills-id-card-tab" data-bs-toggle="pill" data-bs-target="#v-pills-id-card" type="button" role="tab">Identificación</button>
+            {% if active_offboarding and user.is_staff %}
+            <button class="nav-link text-danger" id="v-pills-severance-tab" data-bs-toggle="pill" data-bs-target="#v-pills-severance" type="button" role="tab">Liquidación</button>
+            {% endif %}
+        </div>
+
+        <div class="tab-content card flex-grow-1" id="v-pills-tabContent">
+
+            <!-- Pestaña de Información -->
+            <div class="tab-pane fade show active" id="v-pills-info" role="tabpanel">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Resumen General</h5>
+                </div>
+                <div class="card-body">
+                    {% if user.is_staff %}
+                        <a href="{% url 'generate_id_card' employee.pk %}" class="btn btn-outline-primary">
+                            Generar Carnet de Identificación 💳
+                        </a>
+                    {% else %}
+                        <p>Información básica del perfil del empleado.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Pestaña de Documentos -->
+            <div class="tab-pane fade" id="v-pills-docs" role="tabpanel">
+                 <div class="card-header bg-white"><h5 class="mb-0">Documentos del Empleado</h5></div>
+                 <div class="card-body">
+                    {% if user.is_staff %}
+                        <!-- Futuro formulario de subida aquí -->
+                    {% endif %}
+                    <ul class="list-group list-group-flush">
+                        {% for doc in documents %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a href="{{ doc.file.url }}" target="_blank">{{ doc.get_document_type_display }}</a>
+                                <small class="text-muted">Subido el {{ doc.uploaded_at|date:"d/m/Y" }}</small>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item">No hay documentos subidos.</li>
+                        {% endfor %}
+                    </ul>
+                 </div>
+            </div>
+
+            <!-- Pestaña de Nóminas -->
+            <div class="tab-pane fade" id="v-pills-payroll" role="tabpanel">
+                <div class="card-header bg-white"><h5 class="mb-0">Recibos de Nómina</h5></div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for payslip in payslips %}
+                            <li class="list-group-item">
+                                <a href="{{ payslip.file.url }}" target="_blank">Nómina {{ payslip.month }}/{{ payslip.year }}</a>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item">No hay recibos de nómina disponibles.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Pestaña de Compensación -->
+            <div class="tab-pane fade" id="v-pills-compensation" role="tabpanel">
+                <div class="card-header bg-white"><h5 class="mb-0">Información Salarial</h5></div>
+                <div class="card-body">
+                    {% if employee.current_salary %}
+                        <p><strong>Salario Mensual Actual:</strong> <span class="fs-5">{{ employee.current_salary.amount|floatformat:2|intcomma }} USD</span></p>
+                        <p class="text-muted small">Efectivo desde: {{ employee.current_salary.effective_date|date:"d/m/Y" }}</p>
+                        <hr>
+                        <p><strong>Aguinaldo devengado (estimado):</strong> {{ employee.bonus_provision|floatformat:2|intcomma }} USD</p>
+                    {% else %}
+                        <p class="text-muted">No hay información salarial registrada.</p>
+                    {% endif %}
+
+                    <h6 class="mt-4">Historial Salarial</h6>
+                    <table class="table table-sm">
+                        <thead><tr><th>Monto</th><th>Fecha de Efectividad</th><th>Motivo</th></tr></thead>
+                        <tbody>
+                        {% for salary in salary_history %}
+                            <tr>
+                                <td>{{ salary.amount|floatformat:2|intcomma }} USD</td>
+                                <td>{{ salary.effective_date|date:"d/m/Y" }}</td>
+                                <td>{{ salary.get_change_reason_display }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted">No hay historial salarial.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                    {% if user.is_authenticated and user.employee == employee.manager %}
+                        <a href="{% url 'salary_change_request_new' employee.pk %}" class="btn btn-success mt-3">Proponer Cambio Salarial</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Pestaña de Activos -->
+            <div class="tab-pane fade" id="v-pills-assets" role="tabpanel">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Activos Asignados</h5>
+                    {% if user.is_staff %}
+                    <a href="{% url 'assign_asset' employee.pk %}" class="btn btn-sm btn-primary">Asignar Nuevo</a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead><tr><th>Activo</th><th>N/S</th><th>Asignado</th><th>Acciones</th></tr></thead>
+                        <tbody>
+                        {% for assignment in assigned_assets %}
+                            <tr>
+                                <td>{{ assignment.asset }}</td>
+                                <td>{{ assignment.asset.serial_number }}</td>
+                                <td>{{ assignment.assigned_date|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if user.is_staff %}
+                                    <a href="{% url 'return_asset' assignment.pk %}" class="btn btn-sm btn-outline-warning">Devolver</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted">No hay activos asignados.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pestaña de Identificación -->
+            <div class="tab-pane fade" id="v-pills-id-card" role="tabpanel">
+                <div class="card-header bg-white"><h5 class="mb-0">Gestión de Carnet</h5></div>
+                <div class="card-body">
+                    <p><strong>ID de Empleado:</strong> {{ employee.employee_id }}</p>
+                    <h6 class="mt-4">Historial de Emisiones</h6>
+                    <table class="table">
+                        <thead><tr><th>ID Carnet</th><th>Fecha Emisión</th><th>Estado</th></tr></thead>
+                        <tbody>
+                        {% for card in id_card_history %}
+                            <tr>
+                                <td>{{ card.card_identifier }}</td>
+                                <td>{{ card.issue_date|date:"d/m/Y" }}</td>
+                                <td><span class="badge {% if card.status == 'ACTIVE' %}bg-success{% elif card.status == 'LOST' %}bg-danger{% else %}bg-secondary{% endif %}">{{ card.get_status_display }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted">No se han emitido carnets.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pestaña de Liquidación (condicional) -->
+            {% if active_offboarding and user.is_staff %}
+            <div class="tab-pane fade" id="v-pills-severance" role="tabpanel">
+                <div class="card-header bg-white"><h5 class="mb-0 text-danger">Asistente de Pre-Cálculo de Liquidación</h5></div>
+                <div class="card-body">
+                {% if not employee.end_date %}
+                    <div class="alert alert-danger"><strong>Acción Requerida:</strong> Establezca una "Fecha de Salida" para este empleado en el panel de administración.</div>
+                {% else %}
+                    <div class="alert alert-warning"><strong>Atención:</strong> Cálculo preliminar basado en una fecha de salida del <strong>{{ employee.end_date|date:"d/m/Y" }}</strong>.</div>
+                    <table class="table">
+                        <thead class="table-light"><tr><th>Concepto</th><th class="text-end">Monto (USD)</th></tr></thead>
+                        <tbody>
+                            <tr><td>Salario proporcional del mes ({{ employee.end_date.day }} días)</td><td class="text-end">{{ employee.final_proportional_salary|floatformat:2|intcomma }}</td></tr>
+                            <tr><td>Aguinaldo devengado</td><td class="text-end">{{ employee.bonus_provision|floatformat:2|intcomma }}</td></tr>
+                            <tr><td>Saldo de vacaciones ({{ employee.vacation_days }} días)</td><td class="text-end">{{ employee.vacation_balance_value|floatformat:2|intcomma }}</td></tr>
+                            <tr><td>Indemnización por antigüedad</td><td class="text-end">{{ employee.severance_pay|floatformat:2|intcomma }}</td></tr>
+                        </tbody>
+                        <tfoot class="table-group-divider">
+                        {% with total_severance=employee.final_proportional_salary|add:employee.bonus_provision|add:employee.vacation_balance_value|add:employee.severance_pay %}
+                            <tr><td><strong>Total Preliminar</strong></td><td class="text-end"><strong>{{ total_severance|floatformat:2|intcomma }}</strong></td></tr>
+                        {% endwith %}
+                        </tfoot>
+                    </table>
+                {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

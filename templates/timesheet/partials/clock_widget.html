@@ -1,0 +1,110 @@
+<!-- templates/timesheet/partials/clock_widget.html -->
+{% load django_htmx %}
+
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL WIDGET
+Rol: Especialista UI/UX
+Justificación: Estilos para transformar el widget en un componente de
+estado visualmente claro, con un indicador de color y una mejor
+organización del contenido. Los estilos son autocontenidos para
+garantizar el correcto renderizado en los intercambios de HTMX.
+================================================================
+-->
+<style>
+    .clock-widget-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background-color: #f8f9fa; /* Ligeramente diferente al fondo para destacar */
+        border-radius: 0.5rem;
+        border: 1px solid var(--border-color);
+    }
+    .clock-status {
+        display: flex;
+        align-items: center;
+    }
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 0.75rem;
+        flex-shrink: 0;
+    }
+    .status-indicator.status-in {
+        background-color: #fd7e14; /* Naranja de Bootstrap */
+        box-shadow: 0 0 8px rgba(253, 126, 20, 0.7);
+    }
+    .status-indicator.status-out {
+        background-color: #198754; /* Verde de Bootstrap */
+    }
+    .status-text {
+        font-size: 0.95rem;
+        color: var(--text-color-dark);
+    }
+    .status-text strong {
+        font-weight: 600;
+    }
+    .status-text .last-duration {
+        font-size: 0.85rem;
+        display: block;
+        margin-top: 0.25rem;
+    }
+    .clock-action .btn {
+        min-width: 140px; /* Ancho consistente para los botones */
+        font-weight: 500;
+    }
+    .btn-clock-in {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: white;
+    }
+    .btn-clock-out {
+        background-color: #fd7e14;
+        border-color: #fd7e14;
+        color: white;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+{% with last_record=employee.time_records.first %}
+    <div id="clock-widget" class="clock-widget-container">
+        {% if last_record and not last_record.clock_out %}
+            <!-- Estado: El usuario ya ha fichado la entrada -->
+            <div class="clock-status">
+                <span class="status-indicator status-in"></span>
+                <div class="status-text">
+                    Jornada iniciada a las <strong>{{ last_record.clock_in|time:"H:i" }}</strong>
+                </div>
+            </div>
+            <div class="clock-action">
+                <button class="btn btn-clock-out"
+                        hx-post="{% url 'clock' %}"
+                        hx-target="#clock-widget"
+                        hx-swap="outerHTML">
+                    Fichar Salida
+                </button>
+            </div>
+        {% else %}
+            <!-- Estado: El usuario no ha fichado o ya cerró su última jornada -->
+            <div class="clock-status">
+                <span class="status-indicator status-out"></span>
+                <div class="status-text">
+                    <span>Listo para empezar tu jornada.</span>
+                    {% if last_record %}
+                    <small class="text-muted last-duration">Última jornada: {{ last_record.duration }}</small>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="clock-action">
+                <button class="btn btn-clock-in"
+                        hx-post="{% url 'clock' %}"
+                        hx-target="#clock-widget"
+                        hx-swap="outerHTML">
+                    Fichar Entrada
+                </button>
+            </div>
+        {% endif %}
+    </div>
+{% endwith %}

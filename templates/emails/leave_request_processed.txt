@@ -1,0 +1,6 @@
+Hola {{ employee_name }},
+
+Tu solicitud de ausencia desde el {{ start_date }} hasta el {{ end_date }} ha sido {{ status }}.
+
+Gracias,
+El equipo de Talent-Core Hub

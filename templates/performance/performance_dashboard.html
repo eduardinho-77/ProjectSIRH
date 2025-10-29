@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL PANEL DE DESEMPEÑO
+Rol: Especialista UI/UX
+Justificación: Estilos para un layout de 2 columnas y un componente "Stepper"
+que guían al usuario a través del proceso de evaluación. Esta estructura es
+indispensable para organizar la complejidad de la página y mejorar la UX.
+================================================================
+-->
+<style>
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+    }
+    .performance-layout {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 2rem;
+    }
+    /* Stepper de Proceso */
+    .evaluation-stepper {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+    .evaluation-stepper::before {
+        content: '';
+        position: absolute;
+        top: 18px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: var(--border-color);
+        z-index: 1;
+    }
+    .step {
+        text-align: center;
+        flex-grow: 1;
+        position: relative;
+        z-index: 2;
+    }
+    .step-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background-color: #ffffff;
+        border: 2px solid var(--border-color);
+        color: #adb5bd;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+    .step-label {
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    .step.active .step-icon {
+        border-color: var(--primary-color);
+        background-color: var(--primary-color);
+        color: white;
+    }
+    .step.active .step-label { color: var(--text-color-dark); font-weight: 500; }
+    .step.completed .step-icon {
+        border-color: #198754;
+        background-color: #198754;
+        color: white;
+    }
+    /* Contenedores de feedback */
+    .feedback-display {
+        background-color: #f8f9fa;
+        border-left: 3px solid var(--border-color);
+        padding: 1rem;
+        border-radius: 0.25rem;
+    }
+    .final-rating-badge {
+        display: inline-block;
+        font-size: 1rem;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        background-color: #e9ecef;
+        border-radius: 0.375rem;
+    }
+    /* Tarjetas de la barra lateral */
+    .support-card .list-group-item {
+        padding: 0.75rem 0;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="page-header mb-4">
+    <h1>Panel de Desempeño</h1>
+    <p class="text-muted">Ciclo: {{ cycle.name }} ({{ cycle.start_date|date:"d M Y" }} - {{ cycle.end_date|date:"d M Y" }})</p>
+</div>
+
+<div class="performance-layout">
+    <!-- Columna Principal: Flujo de Evaluación -->
+    <main class="evaluation-flow">
+        <div class="card">
+            <div class="card-body p-4">
+                <!-- Stepper Visual -->
+                <ol class="evaluation-stepper">
+                    <li class="step {% if evaluation.status != 'PENDING_SELF' %}completed{% else %}active{% endif %}">
+                        <div class="step-icon">{% if evaluation.status != 'PENDING_SELF' %}✓{% else %}1{% endif %}</div>
+                        <div class="step-label">Auto-evaluación</div>
+                    </li>
+                    <li class="step {% if evaluation.status == 'COMPLETED' %}completed{% elif evaluation.status == 'PENDING_MANAGER' %}active{% endif %}">
+                        <div class="step-icon">{% if evaluation.status == 'COMPLETED' %}✓{% else %}2{% endif %}</div>
+                        <div class="step-label">Evaluación del Manager</div>
+                    </li>
+                    <li class="step {% if evaluation.status == 'COMPLETED' %}active{% endif %}">
+                        <div class="step-icon">3</div>
+                        <div class="step-label">Resultados Finales</div>
+                    </li>
+                </ol>
+                <hr>
+
+                <!-- Contenido Dinámico de la Evaluación -->
+                {% if evaluation.status == 'PENDING_SELF' %}
+                    <h4 class="mb-3">Complete su Auto-evaluación</h4>
+                    <p class="text-muted">Reflexione sobre sus logros y áreas de mejora durante este ciclo.</p>
+                    <form action="{% url 'submit_self_evaluation' evaluation.pk %}" method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="self_evaluation_comments" class="form-label fw-bold">Comentarios de Auto-evaluación:</label>
+                            <textarea class="form-control" name="self_evaluation_comments" rows="8" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Enviar Auto-evaluación</button>
+                    </form>
+                {% elif evaluation.status == 'PENDING_MANAGER' %}
+                    <h4 class="mb-3">Auto-evaluación Enviada</h4>
+                    <p class="text-muted">Su evaluación ha sido enviada a su manager. Recibirá una notificación cuando el proceso esté completo.</p>
+                    <div class="mt-4">
+                        <strong class="d-block mb-2">Sus comentarios:</strong>
+                        <div class="feedback-display">{{ evaluation.self_evaluation_comments|linebreaks }}</div>
+                    </div>
+                {% elif evaluation.status == 'COMPLETED' %}
+                    <h4 class="mb-3">Evaluación Completada</h4>
+                    <div class="mt-4">
+                        <strong class="d-block mb-2">Calificación Final:</strong>
+                        <div class="final-rating-badge">{{ evaluation.get_final_rating_display }}</div>
+                    </div>
+                    <div class="mt-4">
+                        <strong class="d-block mb-2">Comentarios de su Manager:</strong>
+                        <div class="feedback-display">{{ evaluation.manager_evaluation_comments|linebreaks }}</div>
+                    </div>
+                    <div class="mt-4">
+                        <strong class="d-block mb-2">Sus comentarios:</strong>
+                        <div class="feedback-display">{{ evaluation.self_evaluation_comments|linebreaks }}</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <!-- Barra Lateral: Información de Apoyo -->
+    <aside class="support-info">
+        <div class="card support-card mb-4">
+            <div class="card-header">Mis Objetivos</div>
+            <div class="card-body">
+                {% for goal in goals %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h6 class="mb-1">{{ goal.title }}</h6>
+                            <span class="badge bg-info-subtle text-info-emphasis rounded-pill">{{ goal.get_status_display }}</span>
+                        </div>
+                        <p class="text-muted small">{{ goal.description|linebreaksbr }}</p>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No se han definido objetivos para este ciclo.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if cycle.cycle_type == 'DEG_360' and cycle.status == 'ACTIVE' %}
+        <div class="card support-card mb-4">
+            <div class="card-header">Nominación de Pares (360°)</div>
+            <div class="card-body">
+                <a href="{% url 'nominate_peers' evaluation.pk %}" class="btn btn-outline-primary w-100 mb-3">Nominar Pares</a>
+                <h6>Mis Nominaciones</h6>
+                <ul class="list-group list-group-flush">
+                {% for nomination in evaluation.peer_nominations.all %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        {{ nomination.nominated_peer.user.get_full_name }}
+                        <span class="badge rounded-pill {% if nomination.status == 'APPROVED' %}bg-success-subtle text-success-emphasis{% elif nomination.status == 'REJECTED' %}bg-danger-subtle text-danger-emphasis{% else %}bg-warning-subtle text-warning-emphasis{% endif %}">{{ nomination.get_status_display }}</span>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item px-0 text-muted">Aún no ha nominado a ningún par.</li>
+                {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if peer_feedback %}
+        <div class="card support-card">
+            <div class="card-header">Feedback de Pares Recibido</div>
+            <div class="card-body">
+                {% for feedback in peer_feedback %}
+                    <div class="feedback-display mb-2">{{ feedback.feedback|linebreaks }}</div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

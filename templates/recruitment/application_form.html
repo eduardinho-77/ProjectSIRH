@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL FORMULARIO
+Rol: Especialista UI/UX
+Justificación: Estilos para centrar el formulario, mejorar la
+apariencia del campo de carga de archivo y asegurar una
+experiencia de usuario profesional y sin fricciones.
+================================================================
+-->
+<style>
+    .form-container {
+        max-width: 700px;
+        margin: 2rem auto;
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+    }
+    /* Estilos para el campo de carga de archivo personalizado */
+    .custom-file-input {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        width: 100%;
+    }
+    .custom-file-input input[type="file"] {
+        /* Oculta el input original pero lo mantiene funcional */
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+    .custom-file-label {
+        display: block;
+        padding: 0.5rem 1rem;
+        background-color: #f8f9fa;
+        border: 1px dashed #ced4da;
+        border-radius: 0.375rem;
+        text-align: center;
+        color: #6c757d;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+    .custom-file-input:hover .custom-file-label {
+        background-color: #e9ecef;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h4 mb-0">Postular a: {{ job_opening.title }}</h2>
+        </div>
+        <div class="card-body">
+            <p class="card-text text-muted">Estás a un paso de unirte a nuestro equipo. Completa tu información a continuación.</p>
+
+            <!-- ¡IMPORTANTE! enctype se mantiene para la subida de archivos -->
+            <form method="post" enctype="multipart/form-data" id="application-form">
+                {% csrf_token %}
+
+                <div class="row mt-3">
+                    <div class="col-md-6 mb-3">
+                        {{ form.first_name.label_tag }}
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.last_name.label_tag }}
+                        {{ form.last_name }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form.email.label_tag }}
+                    {{ form.email }}
+                </div>
+
+                <div class="mb-4">
+                    {{ form.resume.label_tag }}
+                    <div class="custom-file-input">
+                        {{ form.resume }}
+                        <label for="{{ form.resume.id_for_label }}" class="custom-file-label" id="resume-label">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-upload" viewBox="0 0 16 16" style="margin-right: 0.5rem;"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/></svg>
+                            <span>Adjuntar CV (PDF, DOC, DOCX)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'job_opening_list' %}" class="btn btn-link text-secondary">Volver a las ofertas</a>
+                    <button type="submit" class="btn btn-primary">Enviar Postulación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--
+================================================================
+INICIO DEL SCRIPT PARA APLICAR CLASES DE BOOTSTRAP Y MEJORAR UX
+================================================================
+-->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('application-form');
+        if (form) {
+            // Aplicar clases a labels
+            form.querySelectorAll('label').forEach(label => {
+                if (!label.classList.contains('custom-file-label')) {
+                    label.classList.add('form-label');
+                }
+            });
+
+            // Aplicar clases a los campos de texto y email
+            form.querySelectorAll('input[type="text"], input[type="email"]').forEach(field => {
+                field.classList.add('form-control');
+            });
+
+            // Lógica para el campo de carga de archivo personalizado
+            const resumeInput = document.getElementById('{{ form.resume.id_for_label }}');
+            const resumeLabel = document.getElementById('resume-label');
+            const resumeLabelText = resumeLabel.querySelector('span');
+
+            if (resumeInput && resumeLabelText) {
+                resumeInput.addEventListener('change', function(e) {
+                    if (e.target.files.length > 0) {
+                        resumeLabelText.textContent = e.target.files[0].name;
+                    } else {
+                        resumeLabelText.textContent = 'Adjuntar CV (PDF, DOC, DOCX)';
+                    }
+                });
+            }
+        }
+    });
+</script>
+<!-- FIN DEL SCRIPT -->
+{% endblock %}

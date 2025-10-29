@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL FORMULARIO
+Rol: Especialista UI/UX
+Justificación: Estilos para un formulario centrado que enfatiza la
+confidencialidad y guía al usuario en la tarea sensible de
+proporcionar feedback a un compañero.
+================================================================
+-->
+<style>
+    .form-container {
+        max-width: 800px;
+        margin: 2rem auto;
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h4 mb-0">Evaluación de Par para: {{ nomination.evaluation.employee.user.get_full_name }}</h2>
+        </div>
+        <div class="card-body">
+            <p class="card-text text-muted">
+                Proporciona feedback constructivo sobre tu colaboración con esta persona durante el ciclo <strong>{{ nomination.evaluation.cycle.name }}</strong>.
+            </p>
+
+            <div class="alert alert-secondary mt-3" role="alert">
+                <small><strong>Nota de confidencialidad:</strong> Tu feedback se consolidará de forma anónima para el empleado. Será visible para su manager y RRHH para facilitar el desarrollo profesional.</small>
+            </div>
+
+            <form method="post" id="peer-evaluation-form" class="mt-4">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    {# Asumiendo que el campo se llama 'feedback' en el formulario #}
+                    {{ form.feedback.label_tag }}
+                    {{ form.feedback }}
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'home' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Enviar Evaluación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--
+================================================================
+INICIO DEL SCRIPT PARA APLICAR CLASES DE BOOTSTRAP
+================================================================
+-->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('peer-evaluation-form');
+        if (form) {
+            form.querySelectorAll('label').forEach(label => {
+                label.classList.add('form-label', 'fw-bold');
+            });
+            form.querySelectorAll('textarea').forEach(field => {
+                field.classList.add('form-control');
+                field.style.height = '200px'; // Más altura para fomentar un feedback detallado
+            });
+        }
+    });
+</script>
+<!-- FIN DEL SCRIPT -->
+
+{% endblock %}

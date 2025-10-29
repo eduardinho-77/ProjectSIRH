@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL FORMULARIO
+Rol: Especialista UI/UX
+Justificación: Estilos para centrar el formulario y darle una
+apariencia profesional contenida dentro de una tarjeta, consistente
+con los otros formularios de la aplicación.
+================================================================
+-->
+<style>
+    .form-container {
+        max-width: 800px;
+        margin: 2rem auto;
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h4 mb-0">Entrevista de Salida</h2>
+        </div>
+        <div class="card-body">
+            <p class="card-text text-muted">Agradecemos sinceramente tu tiempo y honestidad. Tu feedback es muy valioso para nosotros y se tratará de forma estrictamente confidencial.</p>
+
+            <form method="post" id="exit-interview-form" class="mt-4">
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    {{ form.reason_for_leaving.label_tag }}
+                    {{ form.reason_for_leaving }}
+                </div>
+
+                <div class="mb-4">
+                    {{ form.what_liked_most.label_tag }}
+                    {{ form.what_liked_most }}
+                </div>
+
+                <div class="mb-4">
+                    {{ form.what_to_improve.label_tag }}
+                    {{ form.what_to_improve }}
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'home' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Enviar Entrevista</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--
+================================================================
+INICIO DEL SCRIPT PARA APLICAR CLASES DE BOOTSTRAP
+Rol: Especialista UI/UX
+Justificación: Este script es indispensable para aplicar las clases de
+estilo de Bootstrap a los campos generados por Django, sin alterar
+la lógica del backend ni los archivos forms.py.
+================================================================
+-->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('exit-interview-form');
+        if (form) {
+            // Aplicar clase a labels
+            form.querySelectorAll('label').forEach(label => {
+                label.classList.add('form-label', 'fw-bold');
+            });
+
+            // Aplicar clases a los textareas
+            form.querySelectorAll('textarea').forEach(field => {
+                field.classList.add('form-control');
+                field.style.height = '140px';
+            });
+        }
+    });
+</script>
+<!-- FIN DEL SCRIPT -->
+
+{% endblock %}

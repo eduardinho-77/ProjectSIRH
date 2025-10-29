@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL DETALLE DE LA OFERTA
+Rol: Especialista UI/UX
+Justificación: Estilos para crear una página de oferta estructurada,
+fácil de leer y con una llamada a la acción clara. Incluye una
+barra de postulación flotante para mejorar la UX en móviles.
+================================================================
+-->
+<style>
+    .job-detail-container {
+        max-width: 900px;
+        margin: 2rem auto;
+    }
+    .job-detail-header {
+        background-color: #ffffff;
+        padding: 2rem;
+        border: 1px solid var(--border-color);
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap; /* Para que se adapte en pantallas pequeñas */
+        gap: 1rem;
+    }
+    .job-detail-header h1 {
+        font-size: 2.25rem;
+        font-weight: 600;
+        margin: 0;
+    }
+    .job-detail-header .job-meta {
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+    .job-detail-header .btn-apply {
+        font-size: 1.1rem;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+    }
+
+    .job-content-card .card-body {
+        padding: 2rem;
+    }
+    .job-content-card h4 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--primary-color);
+        display: inline-block;
+    }
+    .job-content-card p {
+        line-height: 1.7;
+        color: var(--text-color-dark);
+    }
+
+    /* Barra de postulación flotante para móviles */
+    .mobile-apply-bar {
+        display: none; /* Oculta por defecto en escritorio */
+    }
+
+    @media (max-width: 767px) {
+        /* Ocultar el botón principal en móviles para evitar duplicados */
+        .job-detail-header .btn-apply {
+            display: none;
+        }
+
+        .mobile-apply-bar {
+            display: block;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 1rem;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+        }
+        .mobile-apply-bar .btn {
+            width: 100%;
+            font-size: 1.1rem;
+            padding: 0.75rem;
+        }
+        /* Añadir un padding-bottom al contenido principal para que no quede oculto por la barra */
+        .job-detail-container {
+            padding-bottom: 100px;
+        }
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="job-detail-container">
+    <div class="job-detail-header">
+        <div>
+            <h1>{{ job_opening.title }}</h1>
+            <div class="job-meta">{{ job_opening.department }}</div>
+        </div>
+        <a href="{% url 'application_create' job_opening.pk %}" class="btn btn-success btn-apply">Postular Ahora</a>
+    </div>
+
+    <div class="card job-content-card">
+        <div class="card-body">
+            <section class="mb-5">
+                <h4>Descripción del Puesto</h4>
+                <p>{{ job_opening.description|linebreaks }}</p>
+            </section>
+
+            <section>
+                <h4>Requisitos</h4>
+                <p>{{ job_opening.requirements|linebreaks }}</p>
+            </section>
+        </div>
+    </div>
+</div>
+
+<!-- Barra de postulación flotante para móviles -->
+<div class="mobile-apply-bar">
+    <a href="{% url 'application_create' job_opening.pk %}" class="btn btn-success">Postular Ahora</a>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<!--
+================================================================
+INICIO DE LA SECCIÓN DE ESTILOS PERSONALIZADOS PARA EL FORMULARIO
+Rol: Especialista UI/UX
+Justificación: Estilos para centrar el formulario y darle una
+apariencia profesional contenida dentro de una tarjeta, consistente
+con los otros formularios de la aplicación.
+================================================================
+-->
+<style>
+    .form-container {
+        max-width: 800px; /* Un poco más ancho para los campos de texto largo */
+        margin: 2rem auto;
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+</style>
+<!-- FIN DE LA SECCIÓN DE ESTILOS PERSONALIZADOS -->
+
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h4 mb-0">Solicitar Nueva Vacante</h2>
+        </div>
+        <div class="card-body">
+            <p class="card-text text-muted">Rellena los detalles de la posición que necesitas cubrir. La solicitud será enviada a RRHH para su revisión y aprobación.</p>
+
+            <form method="post" id="vacancy-request-form" class="mt-4">
+                {% csrf_token %}
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.job_title.label_tag }}
+                        {{ form.job_title }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.department.label_tag }}
+                        {{ form.department }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form.justification.label_tag }}
+                    {{ form.justification }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.requirements.label_tag }}
+                    {{ form.requirements }}
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'home' %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Enviar Solicitud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--
+================================================================
+INICIO DEL SCRIPT PARA APLICAR CLASES DE BOOTSTRAP
+Rol: Especialista UI/UX
+Justificación: Este script es indispensable para aplicar las clases de
+estilo de Bootstrap a los campos generados por Django, sin alterar
+la lógica del backend ni los archivos forms.py.
+================================================================
+-->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('vacancy-request-form');
+        if (form) {
+            // Aplicar clase a labels
+            form.querySelectorAll('label').forEach(label => {
+                label.classList.add('form-label');
+            });
+
+            // Aplicar clases a los campos de entrada
+            form.querySelectorAll('input, textarea').forEach(field => {
+                field.classList.add('form-control');
+                if(field.tagName === 'TEXTAREA') {
+                    field.style.height = '120px'; // Un poco más de altura para los textareas
+                }
+            });
+        }
+    });
+</script>
+<!-- FIN DEL SCRIPT -->
+
+{% endblock %}

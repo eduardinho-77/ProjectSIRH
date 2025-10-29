@@ -28,6 +28,7 @@ class TaskTemplate(models.Model):
     def __str__(self):
         return self.title
 
+
 class EmployeeChecklist(models.Model):
     class StatusType(models.TextChoices):
         PENDING = 'PENDING', 'Pendiente'
@@ -38,6 +39,36 @@ class EmployeeChecklist(models.Model):
     status = models.CharField(max_length=10, choices=StatusType.choices, default=StatusType.PENDING)
     due_date = models.DateField("Fecha Límite", null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    # ==============================================================================
+    # INICIO DE LA CORRECCIÓN INDISPENSABLE
+    # Este método se ejecuta cada vez que se guarda un EmployeeChecklist.
+    # Asegura que las tareas hijas se creen automáticamente en el momento de la creación.
+    # ==============================================================================
+    def save(self, *args, **kwargs):
+        # La variable 'is_new' comprueba si el objeto se está creando por primera vez.
+        # Es `True` si el objeto aún no tiene un `pk` (ID de base de datos).
+        is_new = not self.pk
+
+        # Primero, llamamos al método 'save' original para guardar el objeto principal en la BD.
+        # Esto es crucial para que obtenga un 'pk'.
+        super().save(*args, **kwargs)
+
+        # Solo si el objeto era nuevo, procedemos a crear las tareas.
+        # Esto evita que se creen tareas duplicadas cada vez que, por ejemplo,
+        # solo actualizamos el 'status' de un checklist existente.
+        if is_new:
+            # Iteramos sobre todas las plantillas de tareas asociadas a la plantilla principal.
+            for task_template in self.template.tasks.all():
+                # Creamos una tarea de empleado real por cada plantilla de tarea.
+                EmployeeTask.objects.create(
+                    employee_checklist=self,  # La asociamos a este checklist.
+                    task_template=task_template  # La vinculamos a la plantilla de tarea.
+                )
+
+    # ==============================================================================
+    # FIN DE LA CORRECCIÓN
+    # ==============================================================================
 
     def __str__(self):
         return f"Checklist de {self.employee} ({self.template.name})"

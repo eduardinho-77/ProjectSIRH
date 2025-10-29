@@ -1,5 +1,5 @@
 # recruitment/admin.py
-from django.contrib import admin
+from django.contrib import admin, messages
 from .models import JobOpening, Candidate, Application, VacancyRequest
 
 @admin.register(JobOpening)
@@ -32,20 +32,43 @@ class VacancyRequestAdmin(admin.ModelAdmin):
     # Acción para aprobar solicitudes
     @admin.action(description='Aprobar solicitudes y crear borrador de oferta')
     def approve_requests(self, request, queryset):
+        solicitudes_procesadas = 0
+        errores = 0
+
+        # Procesamos solo las que están pendientes
         for vacancy_request in queryset.filter(status=VacancyRequest.StatusType.PENDING):
-            # 1. Crear el JobOpening
-            JobOpening.objects.create(
-                title=vacancy_request.job_title,
-                department=vacancy_request.department,
-                description=vacancy_request.justification,  # Usamos la justificación como descripción inicial
-                requirements=vacancy_request.requirements,
-                status=JobOpening.StatusType.DRAFT,  # Se crea como borrador
-                created_by=request.user
-            )
-            # 2. Actualizar la solicitud
-            vacancy_request.status = VacancyRequest.StatusType.APPROVED
-            vacancy_request.reviewed_by = request.user
-            vacancy_request.save()
-        self.message_user(request, "Las solicitudes seleccionadas han sido aprobadas.")
+            try:
+                # --- INTENTAMOS LA OPERACIÓN CRÍTICA ---
+                JobOpening.objects.create(
+                    title=vacancy_request.job_title,
+                    department=vacancy_request.department,
+                    description=vacancy_request.justification,
+                    requirements=vacancy_request.requirements,
+                    status=JobOpening.StatusType.DRAFT,
+                    created_by=request.user
+                )
+
+                # --- SI TIENE ÉXITO, ACTUALIZAMOS LA SOLICITUD ---
+                vacancy_request.status = VacancyRequest.StatusType.APPROVED
+                vacancy_request.reviewed_by = request.user
+                vacancy_request.save()
+                solicitudes_procesadas += 1
+
+            except Exception as e:
+                # --- SI ALGO FALLA, CAPTURAMOS EL ERROR Y LO MOSTRAMOS ---
+                errores += 1
+                self.message_user(
+                    request,
+                    f"ERROR al procesar la solicitud para '{vacancy_request.job_title}': {e}",
+                    level=messages.ERROR  # Muestra el mensaje en rojo
+                )
+
+        # Mensajes de resumen al final
+        if solicitudes_procesadas > 0:
+            self.message_user(request, f"{solicitudes_procesadas} solicitud(es) han sido aprobadas exitosamente.",
+                              level=messages.SUCCESS)
+        if errores == 0 and solicitudes_procesadas == 0:
+            self.message_user(request, "No se procesó ninguna solicitud (probablemente ya estaban aprobadas).",
+                              level=messages.WARNING)
 
     actions = [approve_requests]

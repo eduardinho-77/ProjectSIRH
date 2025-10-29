@@ -45,7 +45,6 @@ def trigger_onboarding_on_hire(sender, instance, created, **kwargs):
         # Supuesto: El puesto y departamento se rellenan más tarde por RRHH.
         employee = Employee.objects.create(
             user=user,
-            personal_id_number="PENDIENTE",  # RRHH deberá completar esto
             start_date=timezone.now().date(),  # O una fecha futura
             job_title=instance.job_opening.title,
             department=instance.job_opening.department

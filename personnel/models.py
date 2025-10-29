@@ -18,7 +18,7 @@ class Employee(models.Model):
     photo = models.ImageField("Foto", upload_to='employee_photos/', null=True, blank=True)
 
     # Datos Personales
-    personal_id_number = models.CharField(max_length=20, unique=True, verbose_name="DNI/ID")
+    personal_id_number = models.CharField(max_length=20, unique=True, verbose_name="DNI/ID", null=True, blank=True)
     phone_number = models.CharField(max_length=20, blank=True)
     address = models.TextField(blank=True)
     birth_date = models.DateField(null=True, blank=True, verbose_name="Fecha de Nacimiento")
